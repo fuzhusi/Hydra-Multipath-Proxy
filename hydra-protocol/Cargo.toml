@@ -16,6 +16,8 @@ tokio = { workspace = true }
 rustls = { workspace = true }
 ring = { workspace = true }
 # V3.2 Noise-PSK 握手 v2：Noise_NNpsk2_25519_ChaChaPoly_SHA256。
-# snow 0.9 的 ring-resolver 绑 ring 0.17；rustls 0.23（Wave 3 起，R-46/N-09 关账）
-# 也统一走 ring 0.17 —— 全工作区 ring 单版本。
-snow = { version = "0.9", default-features = false, features = ["default-resolver", "ring-resolver"] }
+# snow 0.10（RUSTSEC-2026-0626 HandshakeState 错误回滚缺陷修复；0.9.7 虽修复
+# 本条仍依赖 curve25519-dalek 4.x = RUSTSEC-2026-0620，故必须 0.10.2+）。
+# ring-resolver 绑 ring 0.17（与 rustls 0.23 全工作区单版本）；use-curve25519
+# 提供 X25519 DH（curve25519-dalek 5.1，修复 RUSTSEC-2026-0620）；std 启用标准库。
+snow = { version = "0.10", default-features = false, features = ["default-resolver", "ring-resolver", "use-curve25519", "std"] }

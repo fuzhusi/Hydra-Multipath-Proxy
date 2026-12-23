@@ -21,7 +21,7 @@
 > - **v0.2.4 增量**（2026-10-10）：**内核优化 13 项**——节点 DNS 共享缓存（正向 60s/负 10s/1024 LRU）、Happy Eyeballs 目标并行建连（首两候选 250ms 错峰竞速）、冷连接握手捎带（5→4 RTT）、弹性温池（cap 按 peak EWMA clamp 2..8）、温连接 stale 8s 短超时、Metrics v2（17 指标族 + 四段握手直方图）、UDP 中继分层缓冲 + 单调钟、节点侧 TCP Fast Open + keepalive + TCP_USER_TIMEOUT、评分归一化；**UI v4.1 三主题**（Dark/Light/Abyss 运行时切换）+ 首页重排；**CLI 分享链接直传**（`hydra://` 给 CLI 即全配好）；P2P 打洞同时打开握手角色修复（按地址序分配）。
 > - **v0.2.5 / 0.2.6 增量 + Unreleased**（2026-10-11）：**Android UI v1.1**——品牌四主题（跟随系统 Material You 动态取色/深色/浅色/深海 Abyss）+ 连接主页大按钮（112dp 圆钮 + 四态状态环）+ 双模语义（本地代理/全局 VPN 同钮分流）+ MainActivity 模块化拆分 + TalkBack 可达性；**真机端到端验证**（模拟器 + 真实 VPS：tun0 全局接管实测流量、深链导入、四主题渲染）；**Android 正式签名链**（keystore Secrets 注入 CI，缺失回退 debug 签名）+ R8 修复 + 真机 P0 修复（深链导入配置覆盖清空等）；桌面速率图 10 秒定格滚动 + Catmull-Rom 平滑 + 托盘退出强退兜底 + 关于对话框；**系统代理残留治理**（启动自愈 + 修复式保存 + WM_ENDSESSION 关机恢复——根治"关闭代理后浏览器断网"）。
 > - **v0.2.9 系列增量**（2026-10-28）：**安卓多节点每节点独立证书**——各链接 `cc=` 证书按节点地址落库互不覆盖（此前全局单证书，后导入覆盖先前 → 握手 BadSignature），信任根池 = 各节点证书 ∪ 全局回落；节点页显示证书 SHA-256 指纹（与链接 `cf=` 同算法），证书漂移/导入错证书红色预警；**分享链接折行重组**——聊天工具复制长链接时折行变真换行会断在参数中间（节点导入成功但密钥/证书全丢），解析器自动拼回完整链接（桌面/安卓同享，`v0.2.9.3`）；**紧凑链接（仅 `cf=` 指纹）导入不再丢信息**——指纹按节点记录并用于漂移诊断，导入反馈明确提示"未带证书本体"。
-> - **规划中**：eframe/egui 升级 0.27→0.33+（根治 webbrowser 漏洞告警与 unmaintained 依赖群，当前已评估豁免）、多节点并行下载 GUI 前端（CLI 已交付）、rekey Tier2（并入 v4 帧化协议——snow 0.9.6 具备 rekey API 但现协议 Noise 仅认证、数据面为 TLS 1.3，对现协议无效果）。
+> - **规划中**：eframe/egui 升级 0.27→0.33+（根治 webbrowser 漏洞告警与 unmaintained 依赖群，当前已评估豁免）、多节点并行下载 GUI 前端（CLI 已交付）、rekey Tier2（并入 v4 帧化协议——snow 0.10.3 具备 rekey API 但现协议 Noise 仅认证、数据面为 TLS 1.3，对现协议无效果）。
 
 > **项目性质**：个人自用工具，AI 辅助开发。经多轮独立代码审查（[docs/review/](docs/review/)），本 README 与代码逐项核对——未列出的能力即为未实现，不做夸大宣传。
 >
@@ -488,7 +488,7 @@ TCP 转型验收门（[tests/test_tcp_transport.rs](hydra-client/tests/test_tcp_
 - [x] ClientHello 指纹模仿（调研结论：ja-tools fork 供应链风险高，落地为 stock rustls 最大近似 + `HYDRA_FINGERPRINT=chrome|none`，[方案与实施](docs/design/ClientHello指纹模仿方案与实施.md)）
 - [x] 门③重放测试以 TCP 形态重写（`hydra-protocol/src/handshake.rs` 真重放单测在库，roadmap 此前未勾——09 审查补正）
 - [x] **rekey Tier1：连接最长寿命策略**（`HYDRA_MAX_CONN_AGE_SECS` 节点双侧 + 客户端 UDP 通道轮换；rustls 已自动刷新 TLS 流量密钥——定位防御纵深，2026-10）
-- [ ] rekey Tier2（v3.3 正体）：**snow 0.9.6 具备完整 rekey API 但现协议 Noise 仅做认证（数据面 = TLS 1.3），对现协议无效果**——并入 v4 帧化协议一并决策（v4 数据面若为 TLS：换钥 = rustls refresh_traffic_keys 公开 API；若为 Noise 帧化：snow rekey 才有意义）
+- [ ] rekey Tier2（v3.3 正体）：**snow 0.10.3 具备完整 rekey API 但现协议 Noise 仅做认证（数据面 = TLS 1.3），对现协议无效果**——并入 v4 帧化协议一并决策（v4 数据面若为 TLS：换钥 = rustls refresh_traffic_keys 公开 API；若为 Noise 帧化：snow rekey 才有意义）
 
 完整依据：[docs/design/TCP转型与加密选型方案.md](docs/design/TCP转型与加密选型方案.md) · [docs/review/00-审查总览与改进目标.md](docs/review/00-审查总览与改进目标.md)
 

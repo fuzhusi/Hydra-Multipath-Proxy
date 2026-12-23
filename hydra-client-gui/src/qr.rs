@@ -17,8 +17,10 @@ pub fn qr_matrix(text: &str) -> Option<(Vec<bool>, usize)> {
     let size = qr.size;
     let mut cells = Vec::with_capacity(size * size);
     for y in 0..size {
-        for x in 0..size {
-            cells.push(qr[y][x].value());
+        // QRCode::index 返回定长行切片（长度 == size）；逐 cell 迭代
+        //（Rust 1.100 clippy::needless_range_loop：x 仅用于索引 qr[y]）
+        for cell in &qr[y] {
+            cells.push(cell.value());
         }
     }
     Some((cells, size))

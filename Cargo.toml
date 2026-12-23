@@ -19,7 +19,6 @@ resolver = "2"
 # 统一为 ring 0.17 单版本；代码侧用 builder_with_provider 显式指定 ring provider，
 # 不依赖进程级默认（避免 ureq 等经特性统一启用 aws_lc_rs 后多 provider 歧义）。
 [workspace.dependencies]
-anyhow = "1"
 base64 = "0.22"
 bytes = "1"
 ring = "0.17"

@@ -24,7 +24,6 @@ tracing-subscriber = { workspace = true }
 # 批次 A3：每日滚动日志（logs/ 目录，non_blocking + WorkerGuard 防退出丢日志）
 tracing-appender = { workspace = true }
 toml = "0.8"
-anyhow = { workspace = true }
 thiserror = { workspace = true }
 # rcgen 0.13（Wave 3 随 rustls 0.23 升级）：内部 ring 0.17，与全工作区单 ring 对齐；
 # KeyPair::serialize_der 产 PKCS#8 DER，与 PrivateKeyDer::Pkcs8 直接兼容

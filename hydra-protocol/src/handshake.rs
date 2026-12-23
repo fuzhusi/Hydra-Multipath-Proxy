@@ -38,7 +38,7 @@ pub const HANDSHAKE_VERSION_BYTE: u8 = 0x03;
 pub const NOISE_PATTERN: &str = "Noise_NNpsk2_25519_ChaChaPoly_SHA256";
 
 /// snow NNpsk2（psk2 修饰符）实测：PSK 在 msg1 前即混入密钥层，两条握手消息
-/// 均为 32B 临时公钥 + 16B Poly1305 tag = 48B（snow 0.9.6 行为，双端对称自洽）。
+/// 均为 32B 临时公钥 + 16B Poly1305 tag = 48B（Noise 协议定长；snow 0.10.3 实测同值，双端对称自洽）。
 const MSG1_LEN: usize = 48;
 /// msg2 长度与 msg1 相同（e + tag）
 const MSG2_LEN: usize = 48;
@@ -137,13 +137,19 @@ fn build(psk: &[u8], initiator: bool) -> Result<snow::HandshakeState> {
     let params: snow::params::NoiseParams = NOISE_PATTERN
         .parse()
         .map_err(|e| err(&format!("模式串解析失败: {e}")))?;
-    // ring 优先（RNG/Cipher/Hash）；snow 0.9.6 的 RingResolver 不含 X25519 DH，
-    // DH 回退默认 resolver（x25519-dalek，RustCrypto 审计件）——如实标注。
+    // ring 优先（RNG/Cipher/Hash）；snow 0.10 的 RingResolver 仍不含 X25519 DH，
+    // DH 回退默认 resolver（curve25519-dalek 5.1，经 use-curve25519 特性启用）——如实标注。
     let resolver = snow::resolvers::FallbackResolver::new(
         Box::new(snow::resolvers::RingResolver),
         Box::new(snow::resolvers::DefaultResolver),
     );
-    let builder = snow::Builder::with_resolver(params, Box::new(resolver)).psk(2, psk); // NNpsk2：PSK 位于第 2 位置（与 msg2 的 "e, ee, psk" 对应）
+    // snow 0.10：psk 收 &[u8; 32] 且返回 Result（0.9 为 &[u8] + 直接 Self）
+    let psk: &[u8; 32] = psk
+        .try_into()
+        .map_err(|_| err("PSK 必须恰好 32 字节"))?;
+    let builder = snow::Builder::with_resolver(params, Box::new(resolver))
+        .psk(2, psk) // NNpsk2：PSK 位于第 2 位置（与 msg2 的 "e, ee, psk" 对应）
+        .map_err(|e| err(&format!("设置 PSK 失败: {e}")))?;
     if initiator {
         builder
             .build_initiator()
