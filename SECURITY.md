@@ -27,3 +27,12 @@
 - Windows GUI 密钥明文落盘（依赖目录 ACL，DPAPI 加密待做）
 - 单一 PSK 全设备共享（无按用户隔离）
 - 本项目不防本机 root/administrator 攻击者
+
+## 滥用举报
+
+发现本软件被用于违法用途（如售卖/共享节点、对外提供公共信道服务、用于网络攻击等），
+请通过 [GitHub Issues](https://github.com/fuzhusi/Hydra-Multipath-Proxy/issues) 或仓库
+主页联系方式举报，附相关证据（链接/截图）。
+
+依 [LICENSE](LICENSE) 补充条款：违规使用者自动丧失全部使用授权；对外提供信道服务、
+未传递许可条款或明知滥用仍分发的渠道，版权所有者有权要求停止分发并下架。
